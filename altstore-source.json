@@ -17,11 +17,11 @@
       "versions": [
         {
           "version": "0.1.0",
-          "buildVersion": "1",
+          "buildVersion": "4",
           "date": "2026-12-19",
-          "localizedDescription": "Initial release v0.1.0: Native SwiftUI iOS client + Rust backend with discrete pagination, safe multi-tier image viewer, UIKit pinch-zoom lightbox, Artifacts reader, and agy CLI streaming.",
+          "localizedDescription": "Release v0.1.0: Updated Native SwiftUI iOS client + Rust backend.",
           "downloadURL": "https://github.com/skszone01/antigravity-mobile/releases/download/v0.1.0/AntigravityMobile.ipa",
-          "size": 0,
+          "size": 588212,
           "minOSVersion": "16.0"
         }
       ],
