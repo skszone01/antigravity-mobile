@@ -136,7 +136,7 @@ struct ImageLightboxView: View {
                         Text(zoomScale <= 1.03 ? "1×" : String(format: "%.1f×", zoomScale))
                             .font(.caption.bold())
                             .monospacedDigit()
-                            .frame(minWidth: 44, height: 36)
+                            .frame(minWidth: 44, minHeight: 36)
                     }
 
                     Spacer()
