@@ -16,6 +16,11 @@
 - **PWA** — ยังเปิดผ่าน Safari -> Add to Home Screen ได้เหมือนเดิม
 
 ### วิธีติดตั้ง `.ipa` บน iPhone
+> หน้าติดตั้งสำหรับ iPhone (วิธีฟรีทั้งหมด: PWA / SideStore / TrollStore / Sideloadly):
+> **https://skszone01.github.io/antigravity-mobile/**
+>
+> *ติดตั้งจากเว็บแบบ OTA (`itms-services://`) แล้วกด Trust ต้องมีบัญชี Apple Developer แบบชำระเงิน ($99–$299/ปี) — บัญชีฟรีใช้ได้เฉพาะ SideStore/AltStore/Sideloadly (รีเฟรชทุก 7 วัน) และ IPA ปัจจุบันเป็น unsigned*
+
 1. เพิ่ม Source URL นี้ใน **SideStore** หรือ **AltStore**:
    `https://raw.githubusercontent.com/skszone01/antigravity-mobile/main/altstore-source.json`
 2. หรือดาวน์โหลด `AntigravityMobile.ipa` จาก **GitHub Releases** ไปติดตั้งผ่าน **Sideloadly** / **TrollStore**

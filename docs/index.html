@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ติดตั้ง Antigravity Mobile บน iPhone — AG Remote</title>
+<meta name="description" content="วิธีติดตั้ง Antigravity Mobile (AG Remote) บน iPhone แบบฟรี ไม่ต้องมีบัญชี Apple Developer" />
+<meta name="theme-color" content="#0b0f14" />
+<link rel="icon" type="image/png" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/icon.png" />
+<style>
+  :root {
+    --bg: #0b0f14;
+    --card: #121821;
+    --card-2: #18212c;
+    --line: #243040;
+    --text: #e8eef5;
+    --muted: #93a4b8;
+    --accent: #4f9cff;
+    --accent-2: #37d39a;
+    --warn: #ffb454;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans Thai", "Helvetica Neue", Arial, sans-serif;
+    background:
+      radial-gradient(1000px 500px at 50% -10%, rgba(79,156,255,.18), transparent 60%),
+      radial-gradient(800px 400px at 90% 20%, rgba(55,211,154,.08), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 18px 64px; }
+  header { text-align: center; padding: 18px 0 8px; }
+  .app-icon {
+    width: 96px; height: 96px; border-radius: 24px; display: block; margin: 0 auto 14px;
+    box-shadow: 0 12px 32px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08);
+  }
+  h1 { font-size: 1.65rem; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0; font-size: .98rem; }
+  .notice {
+    margin: 22px 0 8px; padding: 14px 16px; border-radius: 14px;
+    background: rgba(79,156,255,.1); border: 1px solid rgba(79,156,255,.35);
+    font-size: .95rem;
+  }
+  .notice strong { color: #cfe4ff; }
+  .ios-banner { display: none; }
+  .ios-banner.show { display: block; }
+  h2 { font-size: 1.15rem; margin: 34px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 18px 16px; margin: 14px 0; box-shadow: 0 8px 28px rgba(0,0,0,.25);
+  }
+  .card.hot { border-color: rgba(55,211,154,.45); }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .card-title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+  .badge {
+    font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    background: rgba(55,211,154,.14); color: var(--accent-2); border: 1px solid rgba(55,211,154,.35);
+    white-space: nowrap;
+  }
+  .badge.blue { background: rgba(79,156,255,.14); color: #9cc8ff; border-color: rgba(79,156,255,.4); }
+  .badge.warn { background: rgba(255,180,84,.12); color: var(--warn); border-color: rgba(255,180,84,.35); }
+  ol.steps { margin: 8px 0 0; padding-left: 22px; }
+  ol.steps li { margin: 7px 0; }
+  code, .code-line {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .84rem; background: #0a0e13; border: 1px solid var(--line);
+    padding: 2px 6px; border-radius: 6px; word-break: break-all;
+  }
+  .copy-row {
+    display: flex; align-items: center; gap: 8px; margin: 10px 0 2px;
+    background: #0a0e13; border: 1px solid var(--line); border-radius: 12px; padding: 8px 8px 8px 12px;
+  }
+  .copy-row .url { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .78rem; color: #b9cade; word-break: break-all; }
+  button.copy {
+    flex: none; appearance: none; border: 1px solid rgba(79,156,255,.5); background: rgba(79,156,255,.15);
+    color: #cfe4ff; border-radius: 9px; padding: 7px 12px; font-size: .82rem; font-weight: 600; cursor: pointer;
+  }
+  button.copy:active { transform: scale(.97); }
+  button.copy.ok { border-color: rgba(55,211,154,.6); background: rgba(55,211,154,.18); color: #9df0cd; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; font-weight: 700; font-size: .95rem; border-radius: 12px;
+    padding: 12px 16px; margin: 8px 8px 0 0; transition: transform .08s ease, filter .15s ease;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn.primary { background: linear-gradient(135deg, #3d8bff, #2f6fe0); color: #fff; box-shadow: 0 8px 22px rgba(47,111,224,.35); }
+  .btn.ghost { border: 1px solid var(--line); background: var(--card-2); color: var(--text); }
+  .note { color: var(--muted); font-size: .86rem; margin: 10px 0 0; }
+  .note.warn { color: #e3c08f; }
+  a { color: #8fc0ff; }
+  .why { margin-top: 38px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 18px; }
+  .why h2 { margin-top: 0; font-size: 1.05rem; }
+  .why ul { margin: 8px 0 0; padding-left: 22px; color: var(--muted); font-size: .92rem; }
+  .why li { margin: 7px 0; }
+  .why strong { color: var(--text); }
+  footer { margin-top: 38px; text-align: center; color: var(--muted); font-size: .82rem; }
+  footer a { color: #8fc0ff; text-decoration: none; }
+  .sep { height: 1px; background: var(--line); margin: 10px 0 0; border: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="app-icon" src="assets/icon.png" alt="Antigravity Mobile icon" width="96" height="96" />
+    <h1>ติดตั้ง Antigravity Mobile<br />บน iPhone</h1>
+    <p class="sub">AG Remote — แอปเสริมสำหรับ Google Antigravity (SwiftUI + Rust Server + PWA)</p>
+    <div class="notice ios-banner" id="iosBanner">
+      <strong>ตรวจพบว่าเปิดจาก iPhone</strong> — เลือกวิธีติดตั้งด้านล่างได้เลย (แนะนำวิธีแรกถ้าต้องการใช้งานทันที)
+    </div>
+  </header>
+
+  <h2>วิธีติดตั้งแบบฟรี (ไม่ต้องมีบัญชี Apple Developer)</h2>
+
+  <section class="card hot" id="pwa">
+    <div class="card-head">
+      <h3 class="card-title">1) PWA — เพิ่มไปยังหน้าจอโฮม</h3>
+      <span class="badge">แนะนำ · ไม่ต้องเซ็น · ไม่มีวันหมดอายุ</span>
+    </div>
+    <p class="note" style="margin-top:0">ไม่ต้องติดตั้ง IPA และไม่ต้องกด Trust — ใช้ Safari ของ iPhone เท่านั้น</p>
+    <ol class="steps">
+      <li>เปิดเซิร์ฟเวอร์บน PC ด้วย <code>scripts\start-server.ps1</code> แล้วสแกน <strong>QR Code</strong> (หรือคัดลอก URL + PIN 6 หลักที่แสดงบนหน้าต่าง PC)</li>
+      <li>เปิดลิงก์ใน <strong>Safari</strong> แล้วกรอกรหัส PIN</li>
+      <li>แตะปุ่ม <strong>แชร์</strong> → <strong>เพิ่มไปยังหน้าจอโฮม</strong> (Add to Home Screen)</li>
+    </ol>
+    <p class="note">ถ้าอยู่นอกบ้าน ให้เปิดผ่าน Tailscale หรือ Cloudflare Tunnel ตามที่ระบุใน README ของโปรเจกต์</p>
+  </section>
+
+  <section class="card" id="sidestore">
+    <div class="card-head">
+      <h3 class="card-title">2) SideStore — ติดตั้ง IPA ด้วย Apple ID ฟรี</h3>
+      <span class="badge blue">ฟรี Apple ID · รีเฟรชทุก 7 วัน</span>
+    </div>
+    <p class="note" style="margin-top:0">ต้องติดตั้ง SideStore บน iPhone ก่อน (ตั้งค่าครั้งแรกผ่าน PC แล้วเปิด VPN ของ SideStore) จากนั้นเพิ่ม Source URL นี้:</p>
+    <div class="copy-row">
+      <span class="url" id="srcUrl">https://raw.githubusercontent.com/skszone01/antigravity-mobile/main/altstore-source.json</span>
+      <button class="copy" type="button" data-copy="srcUrl">คัดลอก</button>
+    </div>
+    <ol class="steps">
+      <li>ติดตั้ง SideStore — ดูคู่มือที่ <a href="https://docs.sidestore.io/docs/intro" target="_blank" rel="noopener">docs.sidestore.io</a></li>
+      <li>ในแอป SideStore ไปที่ <strong>Sources</strong> → ปุ่ม <strong>+</strong> → วาง URL ด้านบน → <strong>Add</strong></li>
+      <li>เลือกแอป <strong>AG Remote</strong> → <strong>Install</strong> (เซ็นด้วย Apple ID ของคุณเอง)</li>
+    </ol>
+    <p class="note warn">ข้อจำกัดของ Apple ID ฟรี: แอปจะหยุดทำงานหลัง 7 วัน ต้องเปิด SideStore แล้วกด Refresh (ทำได้จากตัวเครื่องผ่าน VPN ของ SideStore)</p>
+    <p class="note">คุณยังดาวน์โหลดไฟล์ IPA ตรงจาก <a href="https://github.com/skszone01/antigravity-mobile/releases/latest/download/AntigravityMobile.ipa">GitHub Releases</a> ไปติดตั้งผ่าน Sideloadly บน PC ได้เช่นกัน</p>
+  </section>
+
+  <section class="card" id="trollstore">
+    <div class="card-head">
+      <h3 class="card-title">3) TrollStore — ติดตั้ง IPA แบบ unsigned ได้</h3>
+      <span class="badge warn">เฉพาะ iOS 14.0 – 17.0 (บางเวอร์ชันย่อย)</span>
+    </div>
+    <ol class="steps">
+      <li>ตรวจเวอร์ชัน iOS ที่ <strong>Settings → General → About</strong> และเช็กว่า TrollStore รองรับหรือไม่</li>
+      <li>ติดตั้ง TrollStore ตามคู่มือของ <a href="https://github.com/opa334/TrollStore" target="_blank" rel="noopener">opa334/TrollStore</a></li>
+      <li>ดาวน์โหลด <a href="https://github.com/skszone01/antigravity-mobile/releases/latest/download/AntigravityMobile.ipa">AntigravityMobile.ipa</a> แล้วแตะเปิดด้วย TrollStore</li>
+    </ol>
+    <p class="note">TrollStore ใช้ช่องโหว่ของ iOS แต่ละเวอร์ชัน — ถ้าเครื่องอยู่นอกช่วงที่รองรับ จะติดตั้งไม่ได้</p>
+  </section>
+
+  <section class="why" id="why">
+    <h2>ทำไมที่นี่ไม่มีปุ่ม “ติดตั้งทันที” แล้วไปกด Trust?</h2>
+    <ul>
+      <li><strong>การติดตั้งจากเว็บผ่าน OTA</strong> (<code>itms-services://</code>) แล้วขึ้นหน้า Trust ต้องเซ็น IPA ด้วยใบรับรอง Apple แบบ <strong>Enterprise (299$/ปี)</strong> และเป็นองค์กรที่ผ่านการอนุมัติ</li>
+      <li>แบบ <strong>Ad-hoc (99$/ปี)</strong> กดติดตั้งจากเว็บได้เช่นกัน แต่ต้องลงทะเบียน UDID ของเครื่องล่วงหน้า (ไม่ต้อง Trust)</li>
+      <li>IPA ของโปรเจกต์นี้ใน Release เป็นไฟล์ <strong>unsigned</strong> — iOS จะปฏิเสธการติดตั้งและไม่มีหน้า Trust ให้กด</li>
+      <li>บัญชี Apple ID ฟรีเซ็นและติดตั้งได้เฉพาะผ่าน <strong>SideStore / AltStore / Sideloadly</strong> เท่านั้น (ข้อจำกัด 7 วัน)</li>
+    </ul>
+    <p class="note">ถ้าภายหลังมีบัญชี Apple Developer แบบชำระเงิน สามารถเพิ่มปุ่มติดตั้ง OTA (พร้อม manifest.plist) บนหน้านี้ได้ทันที</p>
+  </section>
+
+  <hr class="sep" />
+  <footer>
+    <p><a href="https://github.com/skszone01/antigravity-mobile">GitHub Repository</a> · <a href="https://github.com/skszone01/antigravity-mobile/releases">Releases</a> · <a href="https://raw.githubusercontent.com/skszone01/antigravity-mobile/main/altstore-source.json">SideStore Source JSON</a></p>
+    <p>Antigravity Mobile (AG Remote) — Rust + SwiftUI + PWA</p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var ua = navigator.userAgent || "";
+    var isIOS = /iPhone|iPad|iPod/.test(ua) || (ua.includes("Macintosh") && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+      var banner = document.getElementById("iosBanner");
+      if (banner) banner.classList.add("show");
+    }
+    document.querySelectorAll("button.copy").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.getElementById(btn.getAttribute("data-copy"));
+        if (!el) return;
+        var text = el.textContent.trim();
+        var done = function () {
+          var old = btn.textContent;
+          btn.textContent = "คัดลอกแล้ว ✓";
+          btn.classList.add("ok");
+          setTimeout(function () { btn.textContent = old; btn.classList.remove("ok"); }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallback(text, done); });
+        } else {
+          fallback(text, done);
+        }
+      });
+    });
+    function fallback(text, done) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  })();
+</script>
+</body>
+</html>
