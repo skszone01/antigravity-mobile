@@ -1,0 +1,38 @@
+{
+  "name": "Antigravity Mobile Source",
+  "subtitle": "Native SwiftUI companion app for Google Antigravity",
+  "description": "Official SideStore / AltStore source for Antigravity Mobile (iOS SwiftUI + Rust self-hosted server). Add this URL in SideStore or AltStore to receive one-tap patch updates from GitHub Releases.",
+  "identifier": "com.skszone01.antigravitymobile.source",
+  "sourceURL": "https://raw.githubusercontent.com/skszone01/antigravity-mobile/main/altstore-source.json",
+  "apps": [
+    {
+      "name": "AG Remote",
+      "bundleIdentifier": "com.skszone01.antigravitymobile",
+      "developerName": "skszone01",
+      "subtitle": "Native iOS companion for Antigravity",
+      "localizedDescription": "เชื่อมต่อกับเซิร์ฟเวอร์ Rust Antigravity Mobile บน PC ของคุณ แก้ปัญหา iOS ครบทั้ง 3 ข้อ:\n• โหลดข้อความเก่าทีละขั้น ไม่วนลูป\n• ดูรูปครบทุกไฟล์ (Thumbnail/View/HD + EXIF + Artifact)\n• ซูมรูปด้วย UIKit UIScrollView ลื่น 1x-8x ไม่รีเฟรชหน้า\n• สั่งงานต่อผ่าน agy CLI พร้อม Keychain PIN auth",
+      "iconURL": "https://raw.githubusercontent.com/skszone01/antigravity-mobile/main/ios/AntigravityMobile/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "tintColor": "199488",
+      "category": "developer",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-12-19",
+          "localizedDescription": "Initial release v0.1.0: Native SwiftUI iOS client + Rust backend with discrete pagination, safe multi-tier image viewer, UIKit pinch-zoom lightbox, Artifacts reader, and agy CLI streaming.",
+          "downloadURL": "https://github.com/skszone01/antigravity-mobile/releases/download/v0.1.0/AntigravityMobile.ipa",
+          "size": 0,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "Connect to your self-hosted Antigravity Mobile Rust server over Wi-Fi or VPN.",
+          "NSPhotoLibraryAddUsageDescription": "Save images from Antigravity conversations to your Photo Library."
+        }
+      }
+    }
+  ],
+  "news": []
+}

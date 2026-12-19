@@ -1,0 +1,183 @@
+name: Build & Release (iOS IPA + Windows Rust Server)
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios-ipa:
+    name: Build Native SwiftUI .ipa (macOS)
+    runs-on: macos-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      ipa_size: ${{ steps.ipa.outputs.size }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine version
+        id: meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VER="${GITHUB_REF_NAME#v}"
+          else
+            VER="0.1.0"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "build=${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: |
+          sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"${{ steps.meta.outputs.version }}\"/" project.yml
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"${{ steps.meta.outputs.build }}\"/" project.yml
+          xcodegen generate
+
+      - name: Build unsigned iOS .app
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project AntigravityMobile.xcodeproj \
+            -scheme AntigravityMobile \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            clean build
+
+      - name: Package .ipa
+        id: ipa
+        working-directory: ios
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/AntigravityMobile.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload "${GITHUB_WORKSPACE}/AntigravityMobile.ipa"
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && zip -qry "${GITHUB_WORKSPACE}/AntigravityMobile.ipa" Payload)
+          SIZE=$(stat -f%z "${GITHUB_WORKSPACE}/AntigravityMobile.ipa")
+          echo "size=${SIZE}" >> "$GITHUB_OUTPUT"
+          echo "Packaged AntigravityMobile.ipa (${SIZE} bytes)"
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AntigravityMobile-ipa
+          path: AntigravityMobile.ipa
+          if-no-files-found: error
+
+  build-windows-server:
+    name: Build Rust Server .exe (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release binary
+        run: cargo build --release
+
+      - name: Rename binary for release
+        shell: pwsh
+        run: Copy-Item "target\release\antigravity-mobile.exe" "antigravity-mobile-windows.exe"
+
+      - name: Upload Windows .exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: antigravity-mobile-windows-exe
+          path: antigravity-mobile-windows.exe
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release & Update AltStore Source
+    needs: [build-ios-ipa, build-windows-server]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main for source JSON update
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" AntigravityMobile.ipa antigravity-mobile-windows.exe --clobber
+          else
+            gh release create "$TAG" AntigravityMobile.ipa antigravity-mobile-windows.exe \
+              --title "Antigravity Mobile ${TAG}" \
+              --generate-notes
+          fi
+
+      - name: Update altstore-source.json with new release
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.build-ios-ipa.outputs.version }}
+          IPA_SIZE: ${{ needs.build-ios-ipa.outputs.ipa_size }}
+          BUILD_NUM: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          path = "altstore-source.json"
+          with open(path, "r", encoding="utf-8") as f:
+              data = json.load(f)
+          tag = os.environ["TAG"]
+          ver = os.environ["VERSION"]
+          size = int(os.environ["IPA_SIZE"] or "0")
+          build = os.environ["BUILD_NUM"]
+          repo = os.environ["REPO"]
+          today = datetime.date.today().isoformat()
+          entry = {
+              "version": ver,
+              "buildVersion": build,
+              "date": today,
+              "localizedDescription": f"Release {tag}: Updated Native SwiftUI iOS client + Rust backend.",
+              "downloadURL": f"https://github.com/{repo}/releases/download/{tag}/AntigravityMobile.ipa",
+              "size": size,
+              "minOSVersion": "16.0"
+          }
+          app = data["apps"][0]
+          versions = [v for v in app.get("versions", []) if v.get("version") != ver]
+          versions.insert(0, entry)
+          app["versions"] = versions[:15]
+          data["sourceURL"] = f"https://raw.githubusercontent.com/{repo}/main/altstore-source.json"
+          app["iconURL"] = f"https://raw.githubusercontent.com/{repo}/main/ios/AntigravityMobile/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet altstore-source.json; then
+            git add altstore-source.json
+            git commit -m "chore: update altstore-source.json for ${TAG}"
+            git push origin main
+          fi

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AG Remote" />
+  <meta name="theme-color" content="#0e1419" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>Antigravity Mobile</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Auth Gate -->
+  <section id="authView" class="auth-screen" hidden>
+    <div class="auth-card">
+      <img src="/icon-192.png" alt="Antigravity Mobile" class="auth-logo" width="64" height="64" />
+      <h1 class="auth-title">Antigravity Mobile</h1>
+      <p class="auth-subtitle">ใส่รหัส PIN จากหน้าต่างเซิร์ฟเวอร์บน PC</p>
+      <form id="loginForm" class="auth-form" autocomplete="off">
+        <input
+          id="pinInput"
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="16"
+          placeholder="รหัส PIN"
+          autocomplete="one-time-code"
+          required
+          aria-label="รหัส PIN"
+        />
+        <button id="loginBtn" type="submit" class="btn-primary">เข้าสู่ระบบ</button>
+      </form>
+      <p id="loginError" class="auth-error" role="alert"></p>
+      <div class="auth-tip">
+        บน iPhone: กดปุ่ม <strong>แชร์</strong> → <strong>เพิ่มไปยังหน้าจอโฮม</strong> เพื่อใช้แบบเต็มจอ
+      </div>
+    </div>
+  </section>
+
+  <!-- Main App Shell -->
+  <div id="appShell" class="app-shell" hidden>
+    <!-- View 1: Conversation List -->
+    <section id="listView" class="view view-list active" aria-label="รายการบทสนทนา">
+      <header class="topbar">
+        <div class="topbar-brand">
+          <img src="/icon-192.png" alt="" class="brand-dot" width="26" height="26" />
+          <span class="topbar-title">Antigravity</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="themeToggleBtn" class="icon-btn" type="button" title="สลับโหมดสี" aria-label="สลับโหมดสี">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <button id="newChatBtn" class="btn-accent-sm" type="button">+ แชทใหม่</button>
+          <button id="openSettingsBtn" class="icon-btn" type="button" title="ตั้งค่า" aria-label="ตั้งค่า">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="search-bar">
+        <input id="convSearchInput" type="search" placeholder="ค้นหาชื่อแชท หรือ ID..." aria-label="ค้นหาบทสนทนา" />
+        <button id="refreshConvsBtn" class="icon-btn" type="button" title="รีเฟรชรายการ" aria-label="รีเฟรชรายการ">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+        </button>
+      </div>
+
+      <div id="convListStatus" class="list-meta"></div>
+      <div id="convScroll" class="scroller conv-list">
+        <div id="convItems"></div>
+        <div class="list-footer">
+          <button id="loadMoreConvsBtn" class="btn-secondary" type="button" hidden>โหลดรายการเก่าเพิ่ม</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Chat View -->
+    <section id="chatView" class="view view-chat" aria-label="หน้าแชท">
+      <header class="topbar chat-topbar">
+        <button id="backToListBtn" class="icon-btn" type="button" aria-label="กลับไปรายการแชท">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="chat-heading">
+          <div id="chatTitle" class="chat-title">แชท</div>
+          <div id="chatSubtitle" class="chat-subtitle">พร้อมใช้งาน</div>
+        </div>
+        <div class="topbar-actions">
+          <button id="openArtifactsBtn" class="btn-chip" type="button" title="ไฟล์และรูปในแชทนี้">
+            <span>ไฟล์</span>
+            <span id="artifactBadge" class="badge-num" hidden>0</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="chat-stage">
+        <div id="messagesScroll" class="scroller messages-scroll">
+          <!-- Discrete step-by-step pagination button (never auto-fires on scroll!) -->
+          <div id="olderBar" class="older-bar" hidden>
+            <button id="loadOlderBtn" class="btn-load-older" type="button">
+              โหลดข้อความเก่าเพิ่ม
+            </button>
+          </div>
+
+          <div id="messagesList" class="messages-list"></div>
+          <div id="liveRunPanel" class="live-run-panel" hidden></div>
+          <div class="bottom-spacer"></div>
+        </div>
+
+        <button id="jumpBottomBtn" class="jump-pill" type="button" hidden>
+          ↓ ข้อความใหม่
+        </button>
+      </div>
+
+      <!-- Composer -->
+      <div class="composer-wrap">
+        <div class="composer-meta-row">
+          <button id="modelChipBtn" class="chip-select" type="button">โมเดล: ค่าเริ่มต้น</button>
+          <select id="modeSelect" class="mini-select" aria-label="โหมดการทำงาน">
+            <option value="">ปกติ</option>
+            <option value="plan">Plan</option>
+            <option value="accept-edits">Accept Edits</option>
+          </select>
+          <span id="runStatePill" class="status-pill" hidden></span>
+        </div>
+        <form id="composerForm" class="composer-form">
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="พิมพ์คำสั่งส่งต่อให้ Antigravity (agy CLI)..."
+            aria-label="ข้อความคำสั่ง"
+          ></textarea>
+          <button id="stopRunBtn" class="btn-stop" type="button" hidden>หยุด</button>
+          <button id="sendBtn" class="btn-send" type="submit" aria-label="ส่งข้อความ">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7Z"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- Artifacts Sheet -->
+  <div id="artifactsSheet" class="sheet-backdrop" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="ไฟล์และรูปภาพ">
+      <div class="sheet-header">
+        <h2 class="sheet-title">ไฟล์และรูปในแชทนี้</h2>
+        <button id="closeArtifactsBtn" class="icon-btn" type="button" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-tabs">
+        <button class="sheet-tab active" data-tab="images" type="button">รูปภาพ</button>
+        <button class="sheet-tab" data-tab="docs" type="button">เอกสาร / ไฟล์</button>
+      </div>
+      <div id="artifactsBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Artifact Markdown Modal -->
+  <div id="docModal" class="sheet-backdrop" hidden>
+    <div class="sheet-panel sheet-tall" role="dialog" aria-modal="true" aria-label="อ่านไฟล์">
+      <div class="sheet-header">
+        <h2 id="docModalTitle" class="sheet-title">เอกสาร</h2>
+        <button id="closeDocModalBtn" class="icon-btn" type="button" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="docModalBody" class="sheet-body doc-body"></div>
+    </div>
+  </div>
+
+  <!-- Model Picker Sheet -->
+  <div id="modelSheet" class="sheet-backdrop" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="เลือกโมเดล">
+      <div class="sheet-header">
+        <h2 class="sheet-title">เลือกโมเดล (agy CLI)</h2>
+        <button id="closeModelSheetBtn" class="icon-btn" type="button" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="modelListBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Settings Sheet -->
+  <div id="settingsSheet" class="sheet-backdrop" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="ตั้งค่า">
+      <div class="sheet-header">
+        <h2 class="sheet-title">ตั้งค่า</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="ปิด">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="sheet-body settings-body">
+        <div class="setting-group">
+          <label class="setting-label" for="workdirInput">โฟลเดอร์งานสำหรับ agy CLI</label>
+          <input id="workdirInput" type="text" class="setting-input" placeholder="D:\DEV" />
+        </div>
+        <div class="setting-group">
+          <label class="setting-label" for="pageSizeSelect">จำนวนข้อความต่อการกดโหลด 1 ครั้ง</label>
+          <select id="pageSizeSelect" class="setting-input">
+            <option value="15">15 ข้อความ</option>
+            <option value="25" selected>25 ข้อความ</option>
+            <option value="40">40 ข้อความ</option>
+            <option value="60">60 ข้อความ</option>
+          </select>
+        </div>
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label">แสดงกล่องความคิด (Thinking)</div>
+            <div class="setting-hint">พับเก็บอัตโนมัติในแต่ละคำตอบ</div>
+          </div>
+          <input id="showThinkingCheck" type="checkbox" checked />
+        </div>
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label">โหมดสีสว่าง (Light Theme)</div>
+            <div class="setting-hint">เหมาะสำหรับใช้งานกลางแจ้ง</div>
+          </div>
+          <input id="lightThemeCheck" type="checkbox" />
+        </div>
+        <div class="setting-divider"></div>
+        <div class="setting-meta" id="serverInfoBox"></div>
+        <div class="setting-note">
+          การใช้งานบน iPhone ให้สมบูรณ์: การเลื่อนขึ้นด้านบนจะไม่โหลดซ้ำเอง ต้องกดปุ่ม <strong>โหลดข้อความเก่าเพิ่ม</strong> ทีละขั้น และตัวดูรูปใช้การซูมแยกจาก Safari เพื่อไม่ให้หน้าเว็บรีเฟรช
+        </div>
+        <button id="logoutBtn" class="btn-danger" type="button">ออกจากระบบ (ล็อก PIN ใหม่)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Zero-Refresh Custom Pinch-Zoom Lightbox -->
+  <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="ดูรูปภาพ">
+    <div class="lb-topbar">
+      <div class="lb-info">
+        <div id="lbTitle" class="lb-title">รูปภาพ</div>
+        <div id="lbMeta" class="lb-meta"></div>
+      </div>
+      <button id="lbCloseBtn" class="lb-icon-btn" type="button" aria-label="ปิดรูปภาพ">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div id="lbViewport" class="lb-viewport">
+      <div id="lbStage" class="lb-stage">
+        <img id="lbImg" class="lb-img" alt="" draggable="false" />
+      </div>
+      <div id="lbSpinner" class="lb-spinner" hidden>กำลังโหลดรูป...</div>
+      <div id="lbError" class="lb-error" hidden>
+        <p id="lbErrorText">โหลดรูปไม่สำเร็จ</p>
+        <button id="lbRetryBtn" class="btn-secondary" type="button">ลองใหม่</button>
+      </div>
+      <button id="lbPrevBtn" class="lb-nav lb-prev" type="button" aria-label="รูปก่อนหน้า" hidden>‹</button>
+      <button id="lbNextBtn" class="lb-nav lb-next" type="button" aria-label="รูปถัดไป" hidden>›</button>
+    </div>
+
+    <div class="lb-bottombar">
+      <div class="lb-zoom-controls">
+        <button id="lbZoomOutBtn" class="lb-btn" type="button" aria-label="ซูมออก">−</button>
+        <button id="lbZoomResetBtn" class="lb-btn lb-zoom-val" type="button">1×</button>
+        <button id="lbZoomInBtn" class="lb-btn" type="button" aria-label="ซูมเข้า">+</button>
+      </div>
+      <div class="lb-action-controls">
+        <button id="lbHdBtn" class="lb-btn lb-btn-hd" type="button">โหลด HD</button>
+        <button id="lbSaveBtn" class="lb-btn" type="button">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

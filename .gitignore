@@ -1,0 +1,28 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Local private configuration & caches (NEVER commit secrets/PINs!)
+config.json
+*.env
+.env*
+media-cache/
+*.pem
+*.key
+*.p12
+*.mobileprovision
+
+# Generated Xcode project & iOS build outputs
+ios/AntigravityMobile.xcodeproj/
+ios/build/
+ios/DerivedData/
+*.ipa
+*.xcarchive
+*.dSYM.zip
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
